@@ -2,6 +2,7 @@ import sys
 from pathlib import Path
 import streamlit as st
 import pandas as pd
+from supabase import create_client
 
 BASE_DIR = Path(__file__).resolve().parent
 ROOT = BASE_DIR
@@ -12,8 +13,65 @@ from data_cleaning import clean_record
 from excel_manager import save_workbook
 from analysis import summarize
 from visualization import create_charts
-
 st.set_page_config(page_title="EdX Data Cleaning & Reporting", layout="wide")
+# Supabase database connection
+supabase = create_client(
+    st.secrets["SUPABASE_URL"],
+    st.secrets["SUPABASE_KEY"]
+)
+
+# Admin login
+if "supabase_access_token" not in st.session_state:
+    st.sidebar.subheader("Admin Login")
+
+    with st.sidebar.form("login_form"):
+        login_email = st.text_input("Admin Email")
+        login_password = st.text_input("Password", type="password")
+        login_button = st.form_submit_button("Login")
+
+    if login_button:
+        try:
+            response = supabase.auth.sign_in_with_password({
+                "email": login_email,
+                "password": login_password
+            })
+
+            st.session_state["supabase_access_token"] = response.session.access_token
+            st.session_state["supabase_refresh_token"] = response.session.refresh_token
+            st.rerun()
+
+        except Exception as e:
+            st.sidebar.error(f"Login failed: {e}")
+
+    st.info("Please log in with your admin account to access the application.")
+    st.stop()
+
+# Restore authenticated session
+supabase.auth.set_session(
+    st.session_state["supabase_access_token"],
+    st.session_state["supabase_refresh_token"])
+
+# Display records saved in Supabase
+st.subheader("Saved Student Records")
+
+try:
+    response = supabase.table("students").select("*").order(
+        "created_at", desc=True
+    ).execute()
+
+    saved_records = response.data
+
+    if saved_records:
+        st.dataframe(
+            pd.DataFrame(saved_records),
+            use_container_width=True
+        )
+    else:
+        st.info("No student records have been saved yet.")
+
+except Exception as e:
+    st.error(f"Could not load student records: {e}")
+
 st.title("EdX Consultants | Student Data Cleaning & Reporting")
 st.caption("CSC-109 semester project demonstration — synthetic data only")
 
@@ -45,14 +103,33 @@ with st.form("student_form"):
         counselor = st.text_input("Counselor")
         app_date = st.date_input("Application date")
     submitted = st.form_submit_button("Add application")
+
 if submitted:
-    records.append({
-        "student_name": name, "email": email, "phone": phone,
-        "qualification": qualification, "destination_country": country,
-        "university": university, "course": course,
-        "application_status": status, "counselor": counselor,
+    new_record = {
+        "student_name": name,
+        "email": email,
+        "phone": phone,
+        "qualification": qualification,
+        "destination_country": country,
+        "university": university,
+        "course": course,
+        "application_status": status,
+        "counselor": counselor,
         "application_date": app_date.isoformat()
-    })
+    }
+
+    issues = validate_record(new_record)
+
+    if issues:
+        st.error("Application not saved: " + "; ".join(issues))
+    else:
+        try:
+            supabase.table("students").insert(new_record).execute()
+            records.append(new_record)
+            st.success("Student application saved successfully in Supabase!")
+
+        except Exception as e:
+            st.error(f"Database saving failed: {e}")
 
 if records:
     original, cleaned, rejected, log = [], [], [], []
