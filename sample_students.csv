@@ -1,0 +1,11 @@
+student_name,email,phone,qualification,destination_country,university,course,application_status,counselor,application_date
+Ayesha Khan,ayesha.khan@example.com,+92 300 1110001,Bachelor's,Germany,Berlin International University,Business Management,Completed,Ayesha Khan,2026-01-12
+Bilal Shah,bilal.shah@example.com,+92 301 1110002,Bachelor's,United Kingdom,University of Hertfordshire,Computer Science,Pending,Bilal Shah,2026-01-18
+Usman Ali,usman.ali@example.com,+92 302 1110003,Master's,Canada,University of Manitoba,Data Science,In Progress,Usman Ali,2026-02-05
+Ayesha Khan,ayesha.khan2@example.com,+92 303 1110004,Bachelor's,Australia,Deakin University,Information Technology,Completed,Ayesha Khan,2026-02-20
+Bilal Shah,bilal.shah2@example.com,+92 304 1110005,Master's,Germany,IU International University,International Business,Rejected,Bilal Shah,2026-03-09
+Usman Ali,usman.ali2@example.com,+92 305 1110006,Bachelor's,United Kingdom,University of Greenwich,Accounting and Finance,Pending,Usman Ali,2026-03-22
+Ayesha Khan,ayesha.khan3@example.com,+92 306 1110007,Master's,Canada,York University,Project Management,In Progress,Ayesha Khan,2026-04-11
+Bilal Shah,bilal.shah3@example.com,+92 307 1110008,Bachelor's,Australia,Curtin University,Cyber Security,Completed,Bilal Shah,2026-04-27
+Usman Ali,usman.ali3@example.com,+92 308 1110009,Master's,Germany,University of Europe for Applied Sciences,Marketing,Pending,Usman Ali,2026-05-08
+Ayesha Khan,ayesha.khan4@example.com,+92 309 1110010,Bachelor's,United Kingdom,Coventry University,Business Analytics,Pending,Ayesha Khan,2026-05-19
