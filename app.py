@@ -3,8 +3,10 @@ from pathlib import Path
 import streamlit as st
 import pandas as pd
 
-ROOT = Path(R"D:\BBA\Semester 05\Introduction to Programming\Project\Final Output\sample_students.csv").resolve().parent.parent
-sys.path.insert(0, str(Path(R"D:\BBA\Semester 05\Introduction to Programming\Project\Final Output\sample_students.csv").resolve().parent))
+BASE_DIR = Path(__file__).resolve().parent
+ROOT = BASE_DIR
+#ROOT = Path(R"D:\BBA\Semester 05\Introduction to Programming\Project\Final Output\sample_students.csv").resolve().parent.parent
+#sys.path.insert(0, str(Path(R"D:\BBA\Semester 05\Introduction to Programming\Project\Final Output\sample_students.csv").resolve().parent))
 from validation import validate_record
 from data_cleaning import clean_record
 from excel_manager import save_workbook
@@ -24,7 +26,7 @@ records = []
 if uploaded is not None:
     records = pd.read_csv(uploaded).fillna("").to_dict(orient="records")
 elif use_sample:
-    sample = ROOT / "sample_data" / "sample_students.csv"
+    sample = ROOT / "sample_students.csv"
     records = pd.read_csv(sample).fillna("").to_dict(orient="records")
 
 st.subheader("Add a student application")
