@@ -30,6 +30,17 @@ try:
 except Exception as error:
     st.write("Diagnostic error:", type(error).__name__)
 
+try:
+    api_header = public_supabase.postgrest.session.headers.get(
+        "apikey", "")
+    st.write("Public client API-key header:",
+        "Present" if api_header else "Missing")
+    st.write("API-key header matches secret:",
+        api_header == st.secrets["SUPABASE_KEY"])
+
+except Exception as error:
+    st.write("API-key diagnostic error:", type(error).__name__)
+
 # 3. HELPER FUNCTIONS
 def generate_application_number():
     """Generate an application number such as ABCD-1234."""
