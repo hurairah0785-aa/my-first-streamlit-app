@@ -7,13 +7,11 @@ import pandas as pd
 import streamlit as st
 import matplotlib.pyplot as plt
 from supabase import create_client
+from importlib.metadata import version
 
 # 1. PAGE CONFIGURATION
-st.set_page_config(
-    page_title="EdX Consultants | Student Management",
-    page_icon="🎓",
-    layout="wide")
-
+st.set_page_config(page_title="EdX Consultants | Student Management", page_icon="🎓", layout="wide")
+st.write("Supabase SDK Version:", version("supabase"))
 st.title("EdX Consultants")
 st.caption("Student Application Management System")
 
