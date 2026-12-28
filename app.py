@@ -248,7 +248,7 @@ except Exception as error:
     st.error(
         "Application could not be saved. "
         "Please try again. Details: " + str(error))
-        return
+    return
 
 st.session_state["last_application_number"] = application_number
 st.rerun()
