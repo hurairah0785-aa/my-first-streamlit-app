@@ -229,7 +229,7 @@ if records:
         except Exception as exc:
             st.error(f"Processing could not be completed: {exc}")
     if cleaned:
-        st.subheader("Business summary")
+        st.subheader("Business Summary")
         st.json(summarize(cleaned))
 else:
     st.info("Upload a CSV or enable the synthetic sample to begin.")
