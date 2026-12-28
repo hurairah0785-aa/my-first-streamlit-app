@@ -7,11 +7,9 @@ import pandas as pd
 import streamlit as st
 import matplotlib.pyplot as plt
 from supabase import create_client
-from importlib.metadata import version
 
 # 1. PAGE CONFIGURATION
 st.set_page_config(page_title="EdX Consultants | Student Management", page_icon="🎓", layout="wide")
-st.write("Supabase SDK Version:", version("supabase"))
 st.title("EdX Consultants")
 st.caption("Student Application Management System")
 
@@ -20,26 +18,8 @@ supabase = create_client(
     st.secrets["SUPABASE_URL"],
     st.secrets["SUPABASE_KEY"])
 
-# Separate client for public applicant submissions
-public_supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
-try:
-    auth_header = public_supabase.postgrest.session.headers.get("Authorization", "")
-    st.write("Public client authorization:", "Present" if auth_header else "Missing")
-    st.write("Public client uses API key:", auth_header == "Bearer " + st.secrets["SUPABASE_KEY"])
-
-except Exception as error:
-    st.write("Diagnostic error:", type(error).__name__)
-
-try:
-    api_header = public_supabase.postgrest.session.headers.get(
-        "apikey", "")
-    st.write("Public client API-key header:",
-        "Present" if api_header else "Missing")
-    st.write("API-key header matches secret:",
-        api_header == st.secrets["SUPABASE_KEY"])
-
-except Exception as error:
-    st.write("API-key diagnostic error:", type(error).__name__)
+# Server-side client for public application submissions
+submission_supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_SERVICE_ROLE_KEY"])
 
 # 3. HELPER FUNCTIONS
 def generate_application_number():
@@ -262,16 +242,16 @@ def render_application_form(client, admin_mode=False):
             "agent_non_panel_applications": agent.strip(),
             "application_status": application_status}
 
-        try:
-            client.table("students").insert(new_record).execute()
+try:
+    client.table("students").insert(new_record).execute()
+except Exception as error:
+    st.error(
+        "Application could not be saved. "
+        "Please try again. Details: " + str(error))
+    return
 
-            # Save the application number for the success message
-            st.session_state["last_application_number"] = application_number
-            st.rerun()
-
-        except Exception as error:
-            st.error("Application could not be saved. "
-                "Please try again. Details: " + str(error))
+st.session_state["last_application_number"] = application_number
+st.rerun()
 
 # 4. PORTAL SELECTION
 portal = st.radio("Choose Your Portal", ["Applicant Portal", "Admin Portal"], horizontal=True)
@@ -293,7 +273,7 @@ if portal == "Applicant Portal":
     st.info("Your application will be submitted securely. "
         "You cannot view other applicants' information.")
 
-    render_application_form(public_supabase, admin_mode=False)
+    render_application_form(submission_supabase, admin_mode=False)
     st.stop()
 
 # 6. ADMIN LOGIN
