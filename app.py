@@ -242,16 +242,18 @@ def render_application_form(client, admin_mode=False):
             "agent_non_panel_applications": agent.strip(),
             "application_status": application_status}
 
-try:
-    client.table("students").insert(new_record).execute()
-except Exception as error:
-    st.error(
-        "Application could not be saved. "
-        "Please try again. Details: " + str(error))
-    return
+        # Save application to Supabase
+        try:
+            client.table("students").insert(new_record).execute()
+        except Exception as error:
+            st.error(
+                "Application could not be saved. "
+                "Please try again. Details: " + str(error)
+            )
+            return
 
-st.session_state["last_application_number"] = application_number
-st.rerun()
+        st.session_state["last_application_number"] = application_number
+        st.rerun()
 
 # 4. PORTAL SELECTION
 portal = st.radio("Choose Your Portal", ["Applicant Portal", "Admin Portal"], horizontal=True)
