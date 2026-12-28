@@ -21,9 +21,14 @@ supabase = create_client(
     st.secrets["SUPABASE_KEY"])
 
 # Separate client for public applicant submissions
-public_supabase = create_client(
-    st.secrets["SUPABASE_URL"],
-    st.secrets["SUPABASE_KEY"])
+public_supabase = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
+try:
+    auth_header = public_supabase.postgrest.session.headers.get("Authorization", "")
+    st.write("Public client authorization:", "Present" if auth_header else "Missing")
+    st.write("Public client uses API key:", auth_header == "Bearer " + st.secrets["SUPABASE_KEY"])
+
+except Exception as error:
+    st.write("Diagnostic error:", type(error).__name__)
 
 # 3. HELPER FUNCTIONS
 def generate_application_number():
