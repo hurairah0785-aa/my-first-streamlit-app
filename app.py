@@ -17,8 +17,74 @@ st.set_page_config(page_title="EdX Data Cleaning & Reporting", layout="wide")
 # Supabase database connection
 supabase = create_client(
     st.secrets["SUPABASE_URL"],
-    st.secrets["SUPABASE_KEY"]
-)
+    st.secrets["SUPABASE_KEY"])
+
+# Separate client for public applicant submissions
+public_supabase = create_client(
+    st.secrets["SUPABASE_URL"],
+    st.secrets["SUPABASE_KEY"])
+
+# Choose portal
+portal = st.radio(
+    "Select Portal",
+    ["Applicant Portal", "Admin Portal"],
+    horizontal=True,
+    key="portal_choice")
+
+# Applicant Portal
+if portal == "Applicant Portal":
+
+    st.title("EdX Consultants | Student Application Portal")
+    st.write("Please complete the form to submit your application.")
+
+    with st.form("public_application_form"):
+        c1, c2 = st.columns(2)
+
+        with c1:
+            name = st.text_input("Student Name")
+            email = st.text_input("Email")
+            phone = st.text_input("Phone")
+            qualification = st.text_input("Qualification")
+
+        with c2:
+            country = st.text_input("Destination Country")
+            university = st.text_input("University")
+            course = st.text_input("Course")
+            app_date = st.date_input("Application Date")
+        submitted = st.form_submit_button("Submit Application")
+
+    if submitted:
+        new_record = {
+            "student_name": name,
+            "email": email,
+            "phone": phone,
+            "qualification": qualification,
+            "destination_country": country,
+            "university": university,
+            "course": course,
+            "application_status": "Pending",
+            "counselor": "Not Assigned",
+            "application_date": app_date.isoformat()}
+
+        issues = validate_record(new_record)
+
+        if issues:
+            st.error("Please correct: " + "; ".join(issues))
+        else:
+            try:
+                public_supabase.table("students").insert(
+                    new_record
+                ).execute()
+
+                st.success("Application Submitted Successfully")
+                st.info(
+                    "Thank you! Your application has been received."
+                )
+
+            except Exception as e:
+                st.error(f"Submission failed: {e}")
+    # Stop applicants from accessing admin features
+    st.stop()
 
 # Admin login
 if "supabase_access_token" not in st.session_state:
