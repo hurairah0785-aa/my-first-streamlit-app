@@ -329,10 +329,7 @@ st.header("Student Applications Dashboard")
 
 # Retrieve all saved records
 try:
-    response = (supabase.table("students")
-        .select("*")
-        .order("created_at", desc=True)
-        .execute())
+    response = (supabase.table("students").select("*").order("created_at", desc=True).execute())
     saved_records = response.data
 
 except Exception as error:
@@ -346,9 +343,8 @@ if saved_records:
     # DASHBOARD METRICS
     st.subheader("Application Overview")
     total_applications = len(df)
-
     pending = ((df["application_status"] == "Pending").sum()
-        if "application_status" in df.columns else 0)
+        if "application_status" in df.columns else 0    )
     in_progress = ((df["application_status"] == "In Progress").sum()
         if "application_status" in df.columns else 0)
     completed = ((df["application_status"] == "Completed").sum()
@@ -361,44 +357,52 @@ if saved_records:
     c4.metric("Completed", int(completed))
     st.divider()
 
-# APPLICATION STATUS CHART USING MATPLOTLIB
-st.subheader("Applications by Status")
-if "application_status" in df.columns:
-    status_counts = (df["application_status"].fillna("Not Specified").value_counts())
-    fig, ax = plt.subplots(figsize=(9, 4))
-    ax.bar(status_counts.index.astype(str), status_counts.values)
-    ax.set_title("Student Applications by Status")
-    ax.set_xlabel("Application Status")
-    ax.set_ylabel("Number of Applications")
-    ax.grid(axis="y", linestyle="--", alpha=0.4)
-    plt.xticks(rotation=15)
-    plt.tight_layout()
-    st.pyplot(fig)
-    plt.close(fig)
+    # APPLICATION STATUS CHART USING MATPLOTLIB
+    st.subheader("Applications by Status")
+    if "application_status" in df.columns:
+        status_counts = (df["application_status"].fillna("Not Specified").value_counts())
+        fig, ax = plt.subplots(figsize=(9, 4))
+        ax.bar(status_counts.index.astype(str), status_counts.values)
 
-    # COUNTRY CHART
+        ax.set_title("Student Applications by Status")
+        ax.set_xlabel("Application Status")
+        ax.set_ylabel("Number of Applications")
+        ax.grid(axis="y", linestyle="--", alpha=0.4)
+        plt.xticks(rotation=15)
+        plt.tight_layout()
+        st.pyplot(fig)
+        plt.close(fig)
+
+    # COUNTRY CHART USING STREAMLIT
     st.subheader("Applications by Country")
     if "country" in df.columns:
         country_counts = (df["country"].replace("", "Not Specified").fillna("Not Specified").value_counts())
         st.bar_chart(country_counts)
 
-    # UNIVERSITY CHART
+    # UNIVERSITY CHART USING STREAMLIT
     st.subheader("Applications by University")
-    if "university" in df.columns: university_counts = (df["university"].replace("", "Not Specified").fillna("Not Specified").value_counts())
+
+    if "university" in df.columns:
+        university_counts = (df["university"].replace("", "Not Specified").fillna("Not Specified").value_counts())
         st.bar_chart(university_counts)
     st.divider()
 
     # ALL APPLICATION RECORDS
     st.subheader("All Saved Student Applications")
-    st.dataframe(df, use_container_width=True, hide_index=True)
+    st.dataframe(df,use_container_width=True,hide_index=True)
 
     # DOWNLOAD REPORT
     st.subheader("Download Application Report")
     csv_data = df.to_csv(index=False).encode("utf-8")
-    st.download_button(label="Download All Applications (CSV)", data=csv_data, file_name="EdX_Student_Applications.csv", mime="text/csv")
+    st.download_button(
+        label="Download All Applications (CSV)",
+        data=csv_data,
+        file_name="EdX_Student_Applications.csv",
+        mime="text/csv")
+
 else:
     st.info("No student applications have been submitted yet.")
-
+    
 # 8. ADMIN APPLICATION FORM
 st.divider()
 st.header("Add a New Student Application")
